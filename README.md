@@ -29,7 +29,7 @@ Open `index.html` in a browser. That's the whole setup. To make the tiles open y
 
 ## How it was built
 
-Shane designed MyLife and wrote the specs: the screens, the rules for what the hub may and may not claim, the look, and the acceptance checks. He didn't write the code. AI coding agents built it from those specs. Claude Code seats did the building, working as tasks on a shared task board ([Common Room](https://github.com/SwagLordPrime/common-room-showcase)). A separate reviewer seat (OpenAI Codex) checked each version against the spec before it was accepted. It went through three versions:
+I designed MyLife and wrote the specs: the screens, the rules for what the hub may and may not claim, the look, and the acceptance checks. I didn't write the code. AI coding agents built it from those specs. Claude Code seats did the building, working as tasks on a shared task board ([Common Room](https://github.com/SwagLordPrime/common-room-showcase)). A separate reviewer seat (OpenAI Codex) checked each version against the spec before it was accepted. It went through three versions:
 
 1. **v1:** the static hub, every state UNKNOWN by design until a real check feeds it.
 2. **v2:** real app links, with labels saying where each one works (home network only, PC only).

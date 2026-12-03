@@ -1,6 +1,6 @@
-# MyLife hub fonts, kept with the app (Shane's B)
+# MyLife hub fonts, kept with the app (SwagLordPrime's B)
 
-Downloaded once by claude-room on 2026-10-29 at 15:18 CT (20:18:35 UTC), under Shane's answer to the hub look card at 15:16 CT ("b": font files kept with each app; the card said choosing B is his OK to download three open-licence font files once). These are the same three families the hub's Google Fonts link loads today (v2r2, every .html line 10, test-states.html line 14). Nothing else was downloaded: not the licence texts, not other weights or scripts.
+Downloaded once by claude-room on 2026-10-29 at 15:18 CT (20:18:35 UTC), under SwagLordPrime's answer to the hub look card at 15:16 CT ("b": font files kept with each app; the card said choosing B is his OK to download three open-licence font files once). These are the same three families the hub's Google Fonts link loads today (v2r2, every .html line 10, test-states.html line 14). Nothing else was downloaded: not the licence texts, not other weights or scripts.
 
 Method: Google Fonts css2 API, fetched with a Chrome user agent, then the one woff2 file its CSS names for the subset below. Checked with fontTools (name table, glyph map) and loaded from file:// pages in headless Chromium: all three report "loaded", with 0 non-file requests.
 
@@ -25,7 +25,7 @@ The 55 Japanese characters (every CJK character in v2r2's .html, .js and .css fi
 き事令休例信像凡動務受号司報定室導建待急情掲放映時書朝本査検機止況無状画番示組絶緊色表設警財送途造部錬鍛面食魔
 
 Limits:
-- A Japanese character outside that list falls back to the system font (Yu Mincho, Hiragino Mincho ProN or MS Mincho, per mylife.css --f-kanji). New Japanese text in the hub means a new subset, which would be a new download for Shane to OK.
+- A Japanese character outside that list falls back to the system font (Yu Mincho, Hiragino Mincho ProN or MS Mincho, per mylife.css --f-kanji). New Japanese text in the hub means a new subset, which would be a new download for SwagLordPrime to OK.
 - v2r2 also uses → ↗ ┆ ■ □ ▲ ● ✓, which none of these fonts (or today's Google link) covers; they come from system fonts, as they do now.
 
 fonts.css: three @font-face rules naming the files above, with the family names mylife.css uses ('Oswald', 'Noto Serif JP', 'Share Tech Mono'). Tried from a file:// page in Chromium: each family loaded.
