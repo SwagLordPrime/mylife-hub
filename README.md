@@ -8,7 +8,7 @@ It's a phone home screen for the apps I use at home. It has one rule: no status 
 
 <a href="#run-it-yourself"><picture><source media="(max-width: 600px)" srcset="screenshots/proof-phone.png"><img src="screenshots/proof.png" width="100%" alt="MyLife Hub 35 of 35"></picture></a>
 
-35 tests draw the hub's own screens in a stand-in browser and check what it says about an app. All pass, re-run December 22, 2026.
+35 tests draw the hub's own screens in a stand-in browser and check what it says about an app. All pass, re-run December 23, 2026.
 
 <p><img src="screenshots/screens.png" width="100%" alt="Three screens of the hub. By day: a red header that reads Today's Broadcast, no directive set, and six app tiles that each say No Reading. On alert: Emergency Broadcast, then Log Today's Workout in large letters, with Gym and Finance OK, Jellyfin offline and Memory stale. At night: the header goes dark and reads Standing By, off air."></p>
 

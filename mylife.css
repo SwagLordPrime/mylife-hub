@@ -1,4 +1,4 @@
-/* MyLife hub v1, "Emergency Broadcast" look (DESIGN_SYSTEM_T4_2026-10-22.md wins over the T4 board).
+/* MyLife hub v1, "Emergency Broadcast" look. Nothing is set smaller than 14px.
    Tokens are CSS variables; radius 0, no shadows, no glow; the only gradients are scanlines and hazard stripes. */
 :root{
   --bg:#050404; --surface:#140E0D; --surface-2:#1E1614; --line:#3A2E2B;
@@ -16,14 +16,14 @@ a:hover{color:#FFFFFF}
 a:focus-visible,button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
 [lang="ja"]{font-family:var(--f-kanji);font-weight:900}
-.mono{font-family:var(--f-mono);font-size:11px;line-height:13px;letter-spacing:.08em;text-transform:uppercase}
+.mono{font-family:var(--f-mono);font-size:14px;line-height:16px;letter-spacing:.04em;text-transform:uppercase}
 
 /* The phone frame: one column, 390px wide on a phone; centred on a wider screen. */
 .screen{max-width:430px;min-height:100vh;margin:0 auto;display:flex;flex-direction:column;background:var(--bg)}
 main{flex:1 0 auto;display:flex;flex-direction:column;padding:12px 20px 0}
 
 /* Masthead: full (hub home), compact (every other screen). */
-.mast{flex:none;background:var(--accent);color:var(--on-accent);padding:36px 20px 12px;display:flex;flex-direction:column}
+.mast{flex:none;background:var(--accent);color:var(--on-accent);padding:max(16px,env(safe-area-inset-top)) 20px 12px;display:flex;flex-direction:column}
 .mast .strip{display:flex;justify-content:space-between;white-space:nowrap}
 .mast .rule{height:2px;background:var(--on-accent);margin:7px 0 6px}
 .mast .kanji-row{height:160px;display:flex;justify-content:space-between;align-items:stretch}
@@ -31,7 +31,7 @@ main{flex:1 0 auto;display:flex;flex-direction:column;padding:12px 20px 0}
 .mast .kanji{position:absolute;left:-3px;top:-12px;font-size:140px;line-height:1;letter-spacing:-.03em;white-space:nowrap;transform:scaleY(1.2);transform-origin:left top}
 .mast .scan{position:absolute;left:0;top:0;display:block}
 .mast .scan rect{fill:var(--accent)}
-.mast .side{writing-mode:vertical-rl;white-space:nowrap;letter-spacing:.18em}
+.mast .side{writing-mode:vertical-rl;white-space:nowrap;letter-spacing:.06em}
 .mast h1{margin:6px 0 0;font-weight:700;font-size:34px;line-height:1;letter-spacing:.01em;white-space:nowrap;text-transform:uppercase}
 .mast .sub{margin-top:7px;display:flex;justify-content:space-between;white-space:nowrap;letter-spacing:.12em}
 .mast.compact{height:128px;padding-bottom:0}
@@ -51,13 +51,13 @@ main{flex:1 0 auto;display:flex;flex-direction:column;padding:12px 20px 0}
 
 /* Directive card and its quiet stand-ins. */
 .directive{flex:none;display:flex;flex-direction:column;min-height:44px}
-.directive .label{display:flex;justify-content:space-between;color:var(--accent);letter-spacing:.12em}
+.directive .label{display:flex;justify-content:space-between;color:var(--accent)}
 .directive .l1{margin-top:6px;font-weight:700;font-size:32px;line-height:1;letter-spacing:.01em;text-transform:uppercase}
 .directive .hero{font-weight:700;font-size:64px;line-height:.9;text-transform:uppercase;overflow-wrap:anywhere}
-.directive .route{margin-top:6px;font-size:12px;line-height:14px;letter-spacing:.1em;color:var(--text-3)}
+.directive .route{margin-top:6px;color:var(--text-3)}
 .directive .route b{font-weight:400;color:var(--accent)}
 .directive .done{margin-top:8px;font-weight:700;font-size:28px;line-height:1.05;color:var(--text-2);text-transform:uppercase}
-.directive .body{margin-top:8px;font-weight:500;font-size:16px;line-height:22px;color:var(--text-2)}
+.directive .body{margin-top:8px;font-weight:500;font-size:16px;line-height:22px;text-wrap:pretty;color:var(--text-2)}
 .empty .nosig{color:var(--text-3)}
 .empty .say{margin-top:6px;font-weight:500;font-size:20px;line-height:1.2}
 .empty .hint{margin-top:4px;font-weight:400;font-size:16px;line-height:1.35;color:var(--text-3)}
@@ -66,12 +66,12 @@ main{flex:1 0 auto;display:flex;flex-direction:column;padding:12px 20px 0}
 .row{flex:none;min-height:52px;background:var(--surface);border-left:4px solid var(--accent);padding:0 14px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .row > span:first-child{white-space:nowrap}
 .row .name{font-weight:700;font-size:19px;line-height:1;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.row .val{color:var(--text-2);text-align:right}
+.row .val{color:var(--text-2);text-align:right;white-space:nowrap}
 .row .chev{font-family:var(--f-mono);font-size:16px;line-height:16px;color:var(--accent)}
 a.row:active{background:var(--surface-2)}
 .row.readonly{min-height:52px}
 .gap{height:10px;flex:none}
-.sect{flex:none;min-height:44px;padding-bottom:8px;display:flex;align-items:flex-end;justify-content:space-between;color:var(--text-3);letter-spacing:.1em;white-space:nowrap}
+.sect{flex:none;min-height:44px;padding-bottom:8px;display:flex;align-items:flex-end;justify-content:space-between;color:var(--text-3);white-space:nowrap}
 .sect.plain{min-height:0;padding:14px 0 8px}
 
 /* Status tiles: 2 columns, 6px gap, 56px tall. */
@@ -85,13 +85,13 @@ a.row:active{background:var(--surface-2)}
 /* Guide rows (Hub05): two lines, 54px. */
 .grow{flex:none;min-height:54px;background:var(--surface);border-left:4px solid var(--accent);padding:7px 12px 7px 10px;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .grow .l1{display:flex;align-items:baseline;gap:7px}
-.grow .num{font-family:var(--f-mono);font-size:11px;color:var(--accent);letter-spacing:.06em}
+.grow .num{font-family:var(--f-mono);font-size:14px;color:var(--accent);letter-spacing:.06em}
 .grow .gname{font-weight:700;font-size:19px;line-height:1;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.grow .gk{font-size:12px;color:var(--text-3)}
+.grow .gk{font-size:14px;color:var(--text-3)}
 .grow .tag{color:var(--text-3)}
 .grow .spacer{flex:1}
-.grow .state{font-family:var(--f-mono);font-size:13px;line-height:13px;letter-spacing:.06em;color:var(--text-2);white-space:nowrap}
-.grow .chev{font-family:var(--f-mono);font-size:13px;color:var(--accent)}
+.grow .state{font-family:var(--f-mono);font-size:14px;line-height:16px;letter-spacing:.06em;color:var(--text-2);white-space:nowrap}
+.grow .chev{font-family:var(--f-mono);font-size:14px;color:var(--accent)}
 .grow .l2{color:var(--text-3)}
 .grow .l2 b{font-weight:400;color:var(--text-2)}
 .grow.unknown{border-left-color:var(--line)}
@@ -119,7 +119,7 @@ a.row:active{background:var(--surface-2)}
 .btn.primary{background:var(--accent);color:var(--on-accent)}
 .btn.secondary{border:2px solid var(--accent);color:var(--accent)}
 .btn.pending{border:1px dashed var(--muted);color:var(--text-2);cursor:default;flex-direction:column;gap:2px}
-.btn.pending small{font-family:var(--f-mono);font-weight:400;font-size:11px;line-height:13px;letter-spacing:.08em;color:var(--warn)}
+.btn.pending small{font-family:var(--f-mono);font-weight:400;font-size:14px;line-height:16px;letter-spacing:.04em;color:var(--warn)}
 .pend{color:var(--warn)}
 
 /* Settings (Hub06). */
@@ -135,10 +135,10 @@ a.row:active{background:var(--surface-2)}
 .toggle-row{flex:none;min-height:60px;width:100%;background:var(--surface);border-left:4px solid var(--accent);padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .toggle-row .tl{display:flex;flex-direction:column;gap:3px}
 .toggle-row .tname{font-weight:700;font-size:19px;letter-spacing:.06em}
-.toggle{width:56px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--muted);color:var(--muted);font-family:var(--f-mono);font-size:12px;letter-spacing:.08em}
+.toggle{width:56px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--muted);color:var(--text-2);font-family:var(--f-mono);font-size:14px;letter-spacing:.04em}
 .toggle-row[aria-checked="true"] .toggle{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .note{flex:none;border-left:2px solid var(--line);padding:2px 0 2px 12px;color:var(--text-2);font-size:16px;line-height:22px}
-.toast{flex:none;min-height:36px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px;line-height:14px}
+.toast{flex:none;min-height:36px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:space-between;padding:0 12px}
 .toast[hidden]{display:none}
 
 .example{flex:none;margin-top:auto;padding:7px 0;display:flex;justify-content:space-between;color:var(--muted);white-space:nowrap}
@@ -148,7 +148,7 @@ a.row:active{background:var(--surface-2)}
 .bar{flex:none;position:sticky;bottom:0;background:var(--bg);display:flex;flex-direction:column}
 .bar .btns{display:flex;gap:4px;padding:6px 20px 8px}
 .bar a{flex:1 1 0;min-width:0;min-height:52px;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.bar a .n{font-family:var(--f-mono);font-size:11px;line-height:13px;letter-spacing:.08em;color:var(--accent)}
+.bar a .n{font-family:var(--f-mono);font-size:14px;line-height:14px;letter-spacing:.04em;color:var(--accent)}
 .bar a .s{font-weight:700;font-size:18px;line-height:1;letter-spacing:.06em}
 .bar a[aria-current="page"]{background:var(--accent);color:var(--on-accent)}
 .bar a[aria-current="page"] .n{color:var(--on-accent)}
@@ -156,11 +156,11 @@ a.row:active{background:var(--surface-2)}
 @media (max-width:359px){.mast .kanji-box{width:250px}.mast .kanji{font-size:118px}.directive .hero{font-size:52px}}
 
 /* v2: the reach labels (HOME NETWORK ONLY, PC ONLY). Appended layout only: no new colour or token. */
-.reach{display:block;font-size:11px;line-height:13px;color:var(--text-2);white-space:nowrap}
+.reach{display:block;font-size:14px;line-height:16px;color:var(--text-2);white-space:nowrap}
 .tile.has-reach{height:auto;min-height:56px;gap:4px}
 .btn.has-reach{flex-direction:column;gap:2px}
 .btn.has-reach .reach{color:inherit}
-.bar a.has-reach .reach{font-size:11px;line-height:13px;letter-spacing:.04em}
+.bar a.has-reach .reach{display:none} /* no room for it under a name; the channel says it on its own screen */
 .grow .reach{margin-top:2px}
 .directive .reach{margin-top:4px}
 .tiles{grid-auto-rows:minmax(56px,auto)}
@@ -176,9 +176,8 @@ a.row:active{background:var(--surface-2)}
 .v3[data-mode="alert"] .mast .air .dot{animation-duration:.6s}
 .v3[data-mode="standby"] .mast .air .dot{animation:none;opacity:.6}
 @keyframes v3-pulse{0%,100%{opacity:1}50%{opacity:.25}}
-@media (max-width:399px){.v3 .mast .brand{display:none}}
 /* "EMERGENCY BROADCAST" at 34px is wider than a 360px screen's column (it scrolled sideways by 8px in v3 too). */
-@media (max-width:379px){.v3 .mast h1{font-size:31px}.v3 .tile .tname{font-size:18px}.v3 .tile .tk{font-size:12px}}
+@media (max-width:379px){.v3 .mast h1{font-size:31px}.v3 .tile .tname{font-size:18px}}
 
 /* Kanji glitch: two copies of the kanji, sliced, flash in the last half second of the loop. The kanji stays put. */
 .v3 .mast .kanji::before,.v3 .mast .kanji::after{content:attr(data-text);position:absolute;left:0;top:0;pointer-events:none;opacity:0;clip-path:inset(0 0 100% 0)}
@@ -200,33 +199,28 @@ a.row:active{background:var(--surface-2)}
 .v3[data-mode="alert"] .hazard{animation-duration:.5s}
 @keyframes v3-march{from{background-position-x:0}to{background-position-x:31.11px}}
 
-/* Status ticker: a 26px strip; only its text track scrolls. */
-.v3 .ticker{flex:none;height:26px;overflow:hidden;display:flex;align-items:center;background:var(--surface);color:var(--text-2);border-bottom:1px solid var(--line)}
-.v3 .ticker .track{display:flex;flex:none;white-space:nowrap;animation:v3-tick 30s linear infinite}
-.v3 .ticker .seg{flex:none;padding-right:0}
-.v3 .ticker [lang="ja"]{font-size:11px;line-height:13px;letter-spacing:.1em}
+/* Status ticker: a strip one line high. */
+.v3 .ticker{flex:none;height:28px;overflow:hidden;display:flex;align-items:center;background:var(--surface);color:var(--text-2);border-bottom:1px solid var(--line)}
 .v3[data-mode="alert"] .ticker{background:var(--alert);color:var(--on-alert);border-bottom-color:var(--on-alert)}
 .v3[data-mode="standby"] .ticker{background:var(--surface-2);color:var(--accent)}
-@keyframes v3-tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 /* Directive: blinking block cursor after the big word; no directive is one dashed row. */
 .v3 .directive .blk{display:inline-block;width:.4em;height:.74em;margin-left:.1em;background:currentColor;animation:v3-blink 1s steps(1) infinite}
-.v3 .directive.nodir{min-height:44px;justify-content:center;padding:0 12px;border:1px dashed var(--muted);color:var(--text-2);letter-spacing:.12em}
+.v3 .directive.nodir{min-height:44px;justify-content:center;padding:0 12px;border:1px dashed var(--muted);color:var(--text-2)}
 @keyframes v3-blink{50%{opacity:0}}
 
 
-/* Tiles: number, name, small kanji, optional boxed flag, and the reading's square and word. Hover widens the accent edge (padding gives the width
+/* Tiles: number, optional boxed flag and the last check; name and small kanji; the reading's square and word. Hover widens the accent edge (padding gives the width
    back, so the text stays put); press fills with the accent and a scanline texture, 1px down. */
 .v3 .tile{height:auto;min-height:56px;gap:8px;position:relative;top:0}
-.v3 .tile .top{min-height:14px}
-.v3 .tile .flag{font-size:10px;line-height:12px;letter-spacing:.1em;padding:0 4px;border:1px solid var(--text-3);color:var(--text-2);white-space:nowrap}
+.v3 .tile .top{justify-content:flex-start;flex-wrap:wrap;gap:2px 8px;min-height:16px;padding-right:72px}
 .v3 .tile .bottom{align-items:baseline}
-.v3 .tile .tk{flex:none;font-size:13px;line-height:1;color:var(--text-3)}
+.v3 .tile .tk{flex:none;font-size:14px;line-height:1;color:var(--text-3)}
 .v3 .tile.nolink{border:1px dashed var(--muted);padding:8px 9px 7px 13px}
 .v3 .tile.nolink .flag{border-style:dashed}
 .v3 .tile .state{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;color:var(--text-2)}
 .v3 .tile .state b{font-weight:400}
-.v3 .tile .state .when{margin-left:auto;color:var(--text-3)}
+.v3 .tile .state .when{position:absolute;right:10px;top:9px;color:var(--text-3)}
 .v3 .tile .s-none + b{color:var(--text-3)}
 .v3 .tile .s-stale + b{color:var(--stale)}
 .v3 .tile .s-off + b{color:var(--alert)}
@@ -290,10 +284,9 @@ html.rm .crt .band{display:none}
 .v3 .mast .kanji.k3{font-size:24.5cqw;top:10.8cqw}
 .v3 .mast .scan{width:100%;height:100%}
 .v3 .mast .side{flex:none}
-@media (max-width:349px){.v3 .mast .strip{font-size:10px;letter-spacing:.06em}.v3 .mast h1{font-size:28px}.v3 .mast .meta{gap:6px}.v3 .chrow .gk{display:none}}
-
-/* Effects off also holds the ticker (the switch reads CRT, GLITCH, TICKER, SLICE). */
-html.fx-off .v3 .ticker .track{animation:none}
+/* On a narrow screen the line keeps its clock (the title below says which screen this is), and the vertical label its kanji. */
+@media (max-width:379px){.v3 .mast .where,.v3 .mast .side .w{display:none}.v3 .mast .meta{flex:1;justify-content:space-between}.v3 .chrow .flag ~ .gk,.v3 .chrow .gk:has(+ .flag){display:none}}
+@media (max-width:349px){.v3 .mast h1{font-size:28px}.v3 .chrow .gk,.v3 a.row > :first-child > :not(.name){display:none}}
 
 /* Status squares, one meaning per colour on every screen: OK green, STALE amber, OFFLINE red, NO READING gray.
    They never follow the accent, which can be orange or gold. */
@@ -305,20 +298,19 @@ html.fx-off .v3 .ticker .track{animation:none}
 .v3 .sect.first{padding-top:6px}
 
 /* Boxed flags (HOME, PC, NO LINK). */
-.v3 .flag{font-size:10px;line-height:12px;letter-spacing:.1em;padding:0 4px;border:1px solid var(--text-3);color:var(--text-2);white-space:nowrap;flex:none}
+.v3 .flag{font-size:14px;line-height:16px;padding:0 5px;border:1px solid var(--text-3);color:var(--text-2);white-space:nowrap;flex:none}
 .v3 .flag.dashed{border-style:dashed}
 
-/* Back row: ‹ 00 HUB, at least 36px tall. */
-.v3 .backrow{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;margin:-6px 0 4px;color:var(--text-3)}
-.v3 .back{display:flex;align-items:center;gap:6px;min-height:36px;font-size:12px;line-height:14px;color:var(--text);padding-right:10px}
+/* Back row: ‹ 00 HUB, 44px to a finger. */
+.v3 .backrow{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:-8px 0 0;color:var(--text-3)}
+.v3 .back{display:flex;align-items:center;gap:6px;min-height:44px;color:var(--text);padding-right:16px}
 .v3 .back b{font-weight:400;color:var(--accent);font-size:14px}
 
 /* Footer: END OF BROADCAST and the way to Settings. */
 .v3 .example{align-items:center;padding:4px 0;margin-top:auto}
 .v3 .exnote{flex:none;margin-top:auto;padding-top:10px;color:var(--muted)}
 .v3 .exnote + .example{margin-top:0}
-.v3 .setlink{display:flex;align-items:center;gap:6px;min-height:36px;color:var(--text-2);padding-left:10px}
-.v3 .setlink [lang="ja"]{font-size:12px;line-height:1}
+.v3 .setlink{display:flex;align-items:center;gap:6px;min-height:44px;color:var(--text-2);padding-left:10px}
 .v3 .setlink b{font-weight:400;color:var(--accent);font-size:14px}
 .v3 .setlink.here{color:var(--accent)}
 
@@ -328,7 +320,7 @@ html.fx-off .v3 .ticker .track{animation:none}
 .v3 .chrow{flex:none;min-height:52px;background:var(--surface);border-left:4px solid var(--accent);padding:0 14px 0 12px;display:flex;align-items:center;gap:8px;min-width:0}
 .v3 .chrow .num{color:var(--accent);flex:none}
 .v3 .chrow .gname{font-weight:700;font-size:19px;line-height:1;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.v3 .chrow .gk{font-size:12px;line-height:1;color:var(--text-3);white-space:nowrap}
+.v3 .chrow .gk{font-size:14px;line-height:1;color:var(--text-3);white-space:nowrap}
 .v3 .chrow .spacer{flex:1 1 0;min-width:0}
 .v3 .chrow .when{color:var(--text-2);white-space:nowrap}
 .v3 .chrow .chev{font-family:var(--f-mono);font-size:16px;line-height:16px;color:var(--accent)}
@@ -347,10 +339,10 @@ html.fx-off .v3 .ticker .track{animation:none}
 /* Channel screen: readout of three cells, the Gym directive, the OPEN button and the dashed rows. */
 .v3 .cells{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .v3 .cell{background:var(--surface);padding:9px 10px 10px;display:flex;flex-direction:column;gap:5px;min-width:0}
-.v3 .cell .ck{font-size:10px;line-height:12px;color:var(--text-3);white-space:nowrap}
+.v3 .cell .ck{letter-spacing:0;color:var(--text-3);white-space:nowrap}
 .v3 .cell .cv{font-weight:700;font-size:18px;line-height:1;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v3 .gdir{flex:none;display:flex;flex-direction:column;gap:6px;background:var(--surface);border-left:4px solid var(--accent);padding:10px 12px 12px}
-.v3 .gdir .gl{color:var(--accent);letter-spacing:.12em}
+.v3 .gdir .gl{color:var(--accent)}
 .v3 .gdir .gt{font-weight:700;font-size:24px;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
 .v3 .act{flex:none;position:relative;top:0;min-height:68px;width:100%;background:var(--accent);color:var(--on-accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 12px;text-align:center}
 .v3 .act .an{font-weight:700;font-size:27px;line-height:1;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
@@ -361,7 +353,6 @@ html.fx-off .v3 .ticker .track{animation:none}
 .v3 .dash.big{min-height:68px}
 .v3 .dash .dl{display:flex;flex-direction:column;gap:3px;min-width:0}
 .v3 .dash .dn{font-weight:700;font-size:19px;line-height:1;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2);white-space:nowrap}
-.v3 .dash .dn.small{font-family:var(--f-mono);font-weight:400;font-size:11px;line-height:13px;letter-spacing:.08em;white-space:normal}
 .v3 .dash .ds{color:var(--text-3)}
 .v3 .dash .dr{color:var(--muted);white-space:nowrap}
 
@@ -373,22 +364,22 @@ html.fx-off .v3 .ticker .track{animation:none}
 .v3 .swatches{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .v3 .swatch{position:relative;min-height:64px;min-width:0;background:var(--surface);border-left:4px solid var(--sw);padding:9px 8px 9px 10px;display:flex;flex-direction:column;justify-content:space-between}
 .v3 .swatch .sn{font-weight:700;font-size:19px;line-height:1;letter-spacing:.06em}
-.v3 .swatch .sd{font-size:10px;line-height:12px;color:var(--text-3);min-height:12px}
-.v3 .swatch .box{position:absolute;bottom:8px;right:8px;width:18px;height:18px;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;color:var(--on-accent);font-family:var(--f-mono);font-size:12px;line-height:1}
+.v3 .swatch .sd{letter-spacing:0;color:var(--text-3);min-height:16px}
+.v3 .swatch .box{position:absolute;bottom:8px;right:8px;width:18px;height:18px;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;color:var(--on-accent);font-family:var(--f-mono);font-size:14px;line-height:1}
 .v3 .swatch[aria-checked="true"]{background:var(--surface-2);outline:2px solid var(--sw);outline-offset:-2px}
 .v3 .swatch[aria-checked="true"] .box{background:var(--sw);border-color:var(--sw)}
 .v3 .swatch:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .v3 .toggle-row{min-height:58px}
-.v3 .toggle-row .tsub{font-size:10px;line-height:12px;color:var(--text-3)}
+.v3 .toggle-row .tsub{color:var(--text-3)}
 
 /* v3 final (11-05). Night (standby) holds the kanji glitch still: standby means nothing blinks. */
 .v3[data-mode="standby"] .mast .kanji::before,.v3[data-mode="standby"] .mast .kanji::after{animation:none;opacity:0}
 /* Project Board cards: number, name, small kanji, one sentence. Read-only, so no hover or press state. */
 .v3 .pcard{flex:none;background:var(--surface);border-left:4px solid var(--accent);padding:11px 14px 12px 12px;display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:8px;row-gap:4px;align-items:baseline}
-.v3 .pcard .num{color:var(--accent);font-size:11px}
+.v3 .pcard .num{color:var(--accent)}
 .v3 .pcard .pname{font-weight:700;font-size:19px;line-height:1.15;letter-spacing:.06em;text-transform:uppercase;min-width:0}
-.v3 .pcard .pk{font-size:12px;line-height:1;color:var(--text-3);white-space:nowrap}
-.v3 .pcard .pline{grid-column:2 / 4;margin:0;font-family:var(--f-display);font-weight:500;font-size:15px;line-height:1.4;letter-spacing:.01em;color:var(--text-2)}
+.v3 .pcard .pk{font-size:14px;line-height:1;color:var(--text-3);white-space:nowrap}
+.v3 .pcard .pline{grid-column:2 / 4;margin:0;font-weight:500;font-size:15px;line-height:1.4;letter-spacing:.01em;text-wrap:pretty;color:var(--text-2)}
 
 /* Calm Broadcast (2026-11-13): MyLife in the accepted Jellyfin r4 look. The red masthead and big kanji stay;
    scanline slices, glitch, flicker, CRT overlay, marching hazards, the scrolling ticker and blinking dots go.
@@ -401,16 +392,18 @@ body{font-stretch:semi-condensed}
 /* Header: clean kanji (no scanline cuts), the hazard band under it becomes nothing; one still rule in the bar. */
 .v3 .mast .scan{display:none}
 .v3 .mast h1{font-weight:600;font-size:31px;letter-spacing:.03em}
-@media (max-width:349px){.v3 .mast h1{font-size:28px}}
+@media (max-width:349px){.v3 .mast h1{font-size:28px}.v3 .cell{padding-left:7px;padding-right:5px}.v3 .swatch{padding-left:7px;padding-right:6px}}
+/* A short window, such as a phone on its side: the header is one row, or it would be the whole screen. */
+@media (max-height:479px){.v3 .mast{display:grid;grid-template-columns:1fr auto;align-items:center;padding-top:10px;padding-bottom:8px}.v3 .mast .strip,.v3 .mast .rule{grid-column:1/-1}.v3 .mast h1{grid-area:3/1;margin:0;font-size:28px}.v3 .mast .kanji-row{grid-area:3/2;height:46px}.v3 .mast .kanji-box{width:auto;height:46px}.v3 .mast .kanji,.v3 .mast .kanji.k3{position:static;display:block;font-size:40px;line-height:46px;letter-spacing:0;transform:none}.v3 .mast .side,.v3 .mast .scan{display:none}}
 .mast + .hazard{display:none}
 .hazard.thin{height:2px;background:var(--accent);animation:none !important}
 
-/* Nothing moves or blinks: still on-air dot, still cursor, static ticker showing one pass of its words. */
+/* Nothing moves or blinks: still on-air dot, still cursor. The ticker says as many whole words as fit on its one line. */
 .v3 .mast .air .dot,.v3 .directive .blk{animation:none !important;opacity:1}
 .v3[data-mode="standby"] .mast .air .dot{opacity:.6}
-.v3 .ticker .track{display:block;flex:1 1 auto;animation:none !important;transform:none;min-width:0;padding:0 20px}
-.v3 .ticker .seg + .seg{display:none}
-.v3 .ticker .seg{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v3 .ticker p{height:16px;margin:0 20px;overflow:hidden}
+.v3 .ticker p span{display:inline-block;white-space:nowrap}
+.v3 .ticker p > span + span::before{content:"·";margin:0 .6em}
 .v3 .mast .kanji::before,.v3 .mast .kanji::after{content:none}
 .screen.v3,.v3 .mast,.v3 .hazard{animation:none !important}
 .crt,.slice{display:none !important}

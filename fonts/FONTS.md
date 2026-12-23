@@ -1,6 +1,6 @@
 # MyLife hub fonts, kept with the app
 
-Downloaded once, on 2026-10-29 at 20:18:35 UTC, with the owner's OK to fetch three open-licence font files and keep them with the app. They are the same three families the hub used to load from Google Fonts (v2r2). Nothing else was downloaded: not the licence texts, not other weights or scripts.
+Downloaded once, on 2026-10-29 at 20:18:35 UTC, with the owner's OK to fetch three open-licence font files and keep them with the app. They are the same three families the hub used to load from Google Fonts (v2r2). No other weights or scripts were downloaded.
 
 Method: Google Fonts css2 API, fetched with a Chrome user agent, then the one woff2 file its CSS names for the subset below. Checked with fontTools (name table, glyph map) and loaded from file:// pages in headless Chromium: all three report "loaded", with 0 non-file requests.
 
@@ -19,7 +19,7 @@ Licence: all three are under the SIL Open Font License 1.1 (https://openfontlice
 - Oswald: Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
 - Share Tech Mono: Copyright (c) 2012, Carrois Type Design, Ralph du Carrois (post@carrois.com www.carrois.com), with Reserved Font Name 'Share'
 - Noto Serif JP: (c) 2017-2024 Adobe (http://www.adobe.com/)
-Use them unmodified and keep this file with them.
+The licence itself is in LICENSE-OFL.txt. Keep both files with the fonts.
 
 The 55 Japanese characters (every CJK character in v2r2's .html, .js and .css files):
 き事令休例信像凡動務受号司報定室導建待急情掲放映時書朝本査検機止況無状画番示組絶緊色表設警財送途造部錬鍛面食魔

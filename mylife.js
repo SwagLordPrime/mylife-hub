@@ -18,18 +18,18 @@
   };
   /* v3 pages: the shared header's words for the screens that are not channels (kanji / title / meta / vertical word). */
   var SCREENS = {
-    guide: { kanji: '番組表', h1: 'CHANNEL GUIDE', meta: 'SYS · GUIDE', word: 'LISTINGS' },
-    brief: { kanji: '朝報', h1: 'MORNING BRIEF', meta: 'SYS · BRIEF', word: 'DISPATCH' },
-    settings: { kanji: '設定', h1: 'SETTINGS', meta: 'SYS · SETTINGS', word: 'CONTROLS' },
-    projects: { kanji: '掲示', h1: 'PROJECT BOARD', meta: 'SYS · PROJECTS', word: 'PLANS' }
+    guide: { kanji: '番組表', h1: 'CHANNEL GUIDE', meta: 'GUIDE', word: 'LISTINGS' },
+    brief: { kanji: '朝報', h1: 'MORNING BRIEF', meta: 'BRIEF', word: 'DISPATCH' },
+    settings: { kanji: '設定', h1: 'SETTINGS', meta: 'SETTINGS', word: 'CONTROLS' },
+    projects: { kanji: '掲示', h1: 'PROJECT BOARD', meta: 'PROJECTS', word: 'PLANS' }
   };
   /* v3 final (11-05): the Project Board, one line per project. Plain words only: no status, numbers or addresses.
-     Every kanji here is already in the hub's 55-character font subset, so no font change. */
+     Every kanji here is in the hub's 55-character font subset. */
   var PROJECTS = [
     ['MYLIFE', '画面', "Your phone home screen that opens every app and shows today's one step in this broadcast look."],
-    ['GYM AND MEALS', '鍛錬', 'Workout logging through wger, with the food import and a meal planner next.'],
-    ['FINANCE', '財務', 'A private budgeting app, with stage two installed and its first fixes accepted.'],
-    ['JELLYFIN AND MUSIC', '映像', 'Your home library of movies, shows and music on my home server, with the music tags being cleaned up.'],
+    ['GYM AND MEALS', '鍛錬', 'Workout logging through wger, with the meals in the same app.'],
+    ['FINANCE', '財務', 'A private budgeting app.'],
+    ['JELLYFIN AND MUSIC', '映像', 'Your library of movies, shows and music, on the home server.'],
     ['COMMON ROOM', '司令室', "The shared room where the Claude and GPT crew pick up tasks, check each other's work and report back."],
     ['MEMORY', '情報', 'One place where the crew keeps what it learns, so nobody has to ask you the same thing twice.'],
     ['HOME SERVER', '本部', 'The home server behind the memory index and the home apps, with the backups, the monitoring and the file sync.'],
@@ -40,9 +40,10 @@
   var HOME_TILES = ['01', '02', '03', '04', '05', '06'];
   var GUIDE_ROWS = ['01', '02', '03', '04', '05', '06', '07'];
   var BAR = [['00', 'HUB'], ['01', 'GYM'], ['07', 'MEAL'], ['02', 'FIN'], ['06', 'ROOM']];
-  var NIGHT_START = 22, NIGHT_END = 6;     // device clock; REPORT.md open point "night window"
+  var NIGHT_START = 22, NIGHT_END = 6;     // off air, by the device clock
   var DAY_MS = 86400000;                   // an older file, or an older check, is not trusted
   var SLACK_MS = 300000;                   // two clocks may disagree by five minutes, not more
+  var HOME = window.MYLIFE_HOME || 'index.html';   // the hub's own page, where a copy calls it something else
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -136,7 +137,7 @@
   function chHref(n) { return link(n) || 'signal.html?ch=' + n; }   // no address yet: the hub's own detail screen
   function outAttrs(href) { return /^https?:/.test(href) ? ' target="_blank" rel="noopener noreferrer"' : ''; }
   /* v2: where an address works. A link whose href is Jellyfin's address works on the home network only; one whose
-     href is the room board's (loopback) works on the PC only (A7_LINKS notes). Shown as text and said in the label. */
+     href is the room board's (loopback) works on the PC only. Shown as text and said in the label. */
   function reach(href) {
     var j = link('03'), b = link('06');
     if (j && href === j) return { text: 'HOME NETWORK ONLY', words: 'Home network only.' };
@@ -160,43 +161,46 @@
   function clockText(d) { return stripDate(d) + ' ' + hhmm(d); }
   function mast(now, mode, s) {
     return '<header class="mast' + (mode === 'standby' ? ' standby' : '') + '">' +
-      '<div class="strip mono"><span><span class="brand">MYLIFE · </span>' + esc(s.meta) + '</span><span class="meta"><span class="clock">' + clockText(now) + '</span>' +
+      '<div class="strip mono"><span class="where">' + esc(s.meta) + '</span><span class="meta"><span class="clock">' + clockText(now) + '</span>' +
       '<span class="air"><i class="dot" aria-hidden="true"></i>' + AIR[mode] + '</span></span></div><div class="rule"></div>' +
       '<div class="kanji-row"><div class="kanji-box"><span class="kanji' + (s.kanji.length >= 3 ? ' k3' : '') + '" lang="ja" data-text="' + s.kanji + '">' + s.kanji + '</span>' + scanlines(296, 160, 14, 0.8, 6.8) + '</div>' +
-      '<div class="side mono">' + esc(s.word) + ' · <span lang="ja">' + MODE_KANJI[mode] + '</span></div></div>' +
+      '<div class="side mono"><span class="w">' + esc(s.word) + ' · </span><span lang="ja">' + MODE_KANJI[mode] + '</span></div></div>' +
       '<h1>' + esc(s.h1) + '</h1></header>' +
       '<div class="hazard" aria-hidden="true"></div>';
   }
-  /* The status ticker under the header hazard. Two identical segments scroll as one track, so it loops seamlessly;
-     the strip itself never moves. The count is all seven channels, from real status. */
+  /* The status ticker under the header: one still line. A word that no longer fits is left out whole (mylife.css), so
+     what matters comes first. The count is all seven channels, from real status. */
   function reportingCount(f) { return GUIDE_ROWS.filter(function (n) { return channel(f, n).state !== 'UNKNOWN'; }).length; }
-  function flagFor(n) {       // HOME, PC or NO LINK, from links.js only
+  /* HOME, PC or NO LINK, from links.js only. Where no channel has an address, as in the public copy, NO LINK on every
+     one of them would point out nothing: each channel's own screen says it, and the guide's key says it once. */
+  function linked() { return GUIDE_ROWS.some(link); }
+  function flagFor(n) {
     var l = link(n), r = l ? reach(l) : null;
     if (r) return r.text === 'PC ONLY' ? 'PC' : 'HOME';
     return l ? '' : 'NO LINK';
   }
+  function flagAmong(n) { return linked() ? flagFor(n) : ''; }
   function flagNotes() {
     var flags = GUIDE_ROWS.map(flagFor), notes = [];
     if (flags.indexOf('HOME') >= 0) notes.push('HOME = HOME NETWORK ONLY');
     if (flags.indexOf('PC') >= 0) notes.push('PC = PC ONLY');
-    if (flags.indexOf('NO LINK') >= 0) notes.push('NO LINK = NO ADDRESS GIVEN YET');
+    if (flags.indexOf('NO LINK') >= 0) notes.push(linked() ? 'NO LINK = NO ADDRESS GIVEN YET' : 'NO ADDRESSES GIVEN YET');
     return notes;
   }
   function ticker(mode, f) {
     var words;
-    if (mode === 'alert') words = ['EMERGENCY BROADCAST', '<span lang="ja">緊急放送</span>', 'PRIORITY A'];
-    else if (mode === 'standby') words = ['OFF AIR', '<span lang="ja">放送休止</span>', 'NEXT BRIEF IN THE MORNING'];
-    else words = ['REGULAR PROGRAMMING', '<span lang="ja">定時放送</span>', reportingCount(f) + ' OF ' + GUIDE_ROWS.length + ' REPORTING', 'MORNING BRIEF IN CHAT'].concat(flagNotes());
-    var one = words.join(' · ') + ' · ', seg = mode === 'calm' ? one : one + one + one;
+    if (mode === 'alert') words = ['EMERGENCY BROADCAST', 'PRIORITY A', '<span lang="ja">緊急放送</span>'];
+    else if (mode === 'standby') words = ['OFF AIR', 'NEXT BRIEF IN THE MORNING', '<span lang="ja">放送休止</span>'];
+    else words = ['REGULAR PROGRAMMING', reportingCount(f) + ' OF ' + GUIDE_ROWS.length + ' REPORTING', '<span lang="ja">定時放送</span>', 'MORNING BRIEF IN CHAT'];
     var said = words.join(', ').replace(/<[^>]+>/g, '');
-    return '<div class="ticker mono" role="note" aria-label="' + esc(said) + '"><div class="track" aria-hidden="true"><span class="seg">' + seg + '</span><span class="seg">' + seg + '</span></div></div>';
+    return '<div class="ticker mono" role="note" aria-label="' + esc(said) + '"><p aria-hidden="true">' + words.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</p></div>';
   }
   /* Channel bar: every button opens a hub screen; the current one is lit. */
   function bar(current) {
     var out = '<nav class="bar" aria-label="Channels"><div class="hazard thin" aria-hidden="true"></div><div class="btns">';
     BAR.forEach(function (b) {
       var n = b[0], here = n === current;
-      var href = n === '00' ? 'index.html' : 'signal.html?ch=' + n, l = n === '00' ? null : link(n), r = l ? reach(l) : null;
+      var href = n === '00' ? HOME : 'signal.html?ch=' + n, l = n === '00' ? null : link(n), r = l ? reach(l) : null;
       out += '<a href="' + href + '"' + (here ? ' aria-current="page"' : '') + (r ? ' class="has-reach"' : '') +
         ' aria-label="Channel ' + n + ', ' + (n === '00' ? 'Hub' : CH[n].full) + (here ? ', current' : '') + '.' + (r ? ' ' + r.words : '') + '">' +
         '<span class="n">' + n + '</span><span class="s">' + b[1] + '</span>' + reachTag(r) + '</a>';
@@ -205,7 +209,7 @@
   }
   /* Back row on every inner screen: ‹ 00 HUB, and the screen's flag (or the Guide's reporting count) on the right. */
   function backRow(right) {
-    return '<div class="backrow"><a class="back mono" href="index.html" aria-label="Back to the hub"><b aria-hidden="true">‹</b> 00 HUB</a>' + (right || '') + '</div>';
+    return '<div class="backrow"><a class="back mono" href="' + HOME + '" aria-label="Back to the hub"><b aria-hidden="true">‹</b> 00 HUB</a>' + (right || '') + '</div>';
   }
   function flagBox(flag) { return flag ? '<span class="flag mono' + (flag === 'NO LINK' ? ' dashed' : '') + '">' + flag + '</span>' : ''; }
   /* Footer on every screen: END OF BROADCAST, and the way to Settings. A check page may add one marked line above it. */
@@ -243,8 +247,8 @@
   /* A tile: number, name, small kanji, an optional boxed flag (HOME, PC, NO LINK), and the same square and word the
      guide uses. It opens its channel's screen. */
   function tile(n, c, opts) {
-    var ch = CH[n], flag = flagFor(n), href = opts.href ? opts.href(n) : 'signal.html?ch=' + n;
-    return '<a class="tile' + (flag === 'NO LINK' ? ' nolink' : '') + '" href="' + esc(href) + '" aria-label="' + esc(n + ' ' + ch.full + ', ' + said(c) + '. Opens its channel screen.' + saidLink(flag, n)) + '">' +
+    var ch = CH[n], flag = flagAmong(n), href = opts.href ? opts.href(n) : 'signal.html?ch=' + n;
+    return '<a class="tile' + (flag === 'NO LINK' ? ' nolink' : '') + '" href="' + esc(href) + '" aria-label="' + esc(n + ' ' + ch.full + ', ' + said(c) + '. Opens its channel screen.' + saidLink(flagFor(n), n)) + '">' +
       '<span class="top mono"><span class="num">' + n + '</span>' + (flag ? '<span class="flag">' + flag + '</span>' : '') + '</span>' +
       '<span class="bottom"><span class="tname">' + ch.name + '</span><span class="tk" lang="ja">' + ch.kanji + '</span></span>' +
       '<span class="state mono">' + sq(c.state) + '<b>' + SQ[c.state][1] + '</b>' + (c.last === 'NEVER' ? '' : '<span class="when">' + esc(c.last) + '</span>') + '</span></a>';
@@ -326,13 +330,6 @@
       shown = t; clock.textContent = t;
       if (recheck) recheck(d);
     }, 1000);
-    // Ticker speed: one segment scrolls past at 40 px a second, whatever its length.
-    function pace() {
-      var seg = root.querySelector('.ticker .seg'), track = root.querySelector('.ticker .track');
-      if (seg && track) track.style.animationDuration = Math.max(6, seg.getBoundingClientRect().width / 40).toFixed(2) + 's';
-    }
-    pace();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(pace);
     if (root.getAttribute('data-v3tap')) return;
     root.setAttribute('data-v3tap', '1');
     // Channel change ("Slice"): plain left clicks on the screen's links only; otherwise the browser does as it always does.
@@ -413,8 +410,8 @@
     var gymDir = n === '01' && d && d.route === '01' && !d.done && m.mode !== 'standby'
       ? '<div class="gdir"><span class="mono gl">▲ STANDING DIRECTIVE · ' + esc(d.label || '01') + '</span><span class="gt">' + esc((d.line1 ? d.line1 + ' ' : '') + d.hero) + '</span></div><div class="gap"></div>'
       : '';
-    draw(root, m.mode, 'v3signal', mast(now, m.mode, { kanji: ch.kanji, h1: 'CH.' + n + ' · ' + ch.name, meta: 'CH.' + n + ' ' + ch.name, word: ch.word }) + ticker(m.mode, f) +
-      '<main>' + backRow(flagBox(flagFor(n))) + feedAlert(f) +
+    draw(root, m.mode, 'v3signal', mast(now, m.mode, { kanji: ch.kanji, h1: 'CH.' + n + ' · ' + ch.name, meta: 'CH.' + n, word: ch.word }) + ticker(m.mode, f) +
+      '<main>' + backRow(flagBox(flagAmong(n))) + feedAlert(f) +
       '<div class="sect plain mono first"><span><span lang="ja">状況</span> · STATUS</span><span class="count">' + sq(c.state) + SQ[c.state][1] + '</span></div>' +
       '<div class="cells" aria-label="' + esc(ch.full + ': ' + said(c) + '. Link ' + (link(n) ? 'set' : 'none') + '.') + '">' +
       cell('STATE', c.state === 'UNKNOWN' ? '—' : SQ[c.state][1]) + cell('LAST CHECK', c.last) + cell('LINK', link(n) ? 'SET' : 'NONE') + '</div>' +
@@ -428,9 +425,9 @@
     opts = opts || {};
     var m = moodOf(now, f, opts), reporting = reportingCount(f);
     var rows = GUIDE_ROWS.map(function (n) {
-      var c = channel(f, n), ch = CH[n], flag = flagFor(n);
+      var c = channel(f, n), ch = CH[n], flag = flagAmong(n);
       var href = opts.href ? opts.href(n) : 'signal.html?ch=' + n;
-      var aria = n + ' ' + ch.full + ', ' + said(c) + '.' + saidLink(flag, n) + ' Opens its channel screen.';
+      var aria = n + ' ' + ch.full + ', ' + said(c) + '.' + saidLink(flagFor(n), n) + ' Opens its channel screen.';
       return '<a class="chrow' + (flag === 'NO LINK' ? ' nolink' : '') + '" href="' + esc(href) + '" aria-label="' + esc(aria) + '">' +
         '<span class="num mono">' + n + '</span><span class="gname">' + ch.name + '</span><span class="gk" lang="ja">' + ch.kanji + '</span>' + flagBox(flag) +
         '<span class="spacer"></span>' + sq(c.state) + '<span class="when mono">' + esc(c.last) + '</span><span class="chev">›</span></a>';
@@ -441,7 +438,7 @@
       backRow('<span class="mono">' + reporting + ' OF ' + GUIDE_ROWS.length + ' REPORTING</span>') + feedAlert(f) +
       '<div class="sect plain mono first"><span><span lang="ja">番組表</span> · ALL CHANNELS</span><span>LAST CHECK</span></div>' +
       '<div class="stack">' + rows + '</div>' +
-      '<div class="key mono" aria-label="Key: OK, stale, offline, no reading.">' + key + '</div>' +
+      '<div class="key mono">' + key + flagNotes().map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</div>' +
       footer(false, feedNote(f, opts)) + '</main>' + bar(''));
     v3effects(root, now);
   }
@@ -481,8 +478,6 @@
         '<div class="sect plain mono"><span><span lang="ja">動き</span> · MOTION</span><span></span></div>' +
         sw('motion', reduced, 'REDUCED MOTION', 'HOLDS EVERYTHING STILL') +
         (dev ? '<div class="mono" style="margin-top:6px;color:var(--text-2)">THIS DEVICE ASKS FOR REDUCED MOTION · MYLIFE IS ALREADY STILL</div>' : '') +
-        '<div class="sect plain mono"><span><span lang="ja">画面</span> · HOME SCREEN</span><span></span></div>' +
-        '<div class="dash"><span class="dl"><span class="dn small">HOME-SCREEN ICON · AFTER THE HUB IS HOSTED</span></span></div>' +
         '<div style="flex:1 0 12px"></div><div class="toast mono" role="status"' + (toast ? '' : ' hidden') + '><span>RECEIVED · <span lang="ja">受信</span></span><span>ACCENT APPLIED</span></div>' +
         footer(true, feedNote(f, opts)) + '</main>' + bar(''));
       v3effects(root, now);
