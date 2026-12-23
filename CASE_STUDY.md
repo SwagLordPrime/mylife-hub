@@ -1,41 +1,47 @@
 # Case study: MyLife Hub
 
-**Role:** designer and product owner. I wrote the screens, the rules for what the hub may claim, the look, and the acceptance checks. AI coding agents (Claude Code) wrote the code, and a separate reviewer agent (OpenAI Codex) checked each version against my spec.
-**Stack:** plain HTML, CSS and JavaScript. Local fonts. No framework, no build step, no server.
-**Status:** live on my phone as the front door to my home lab.
+**The job:** one phone screen for the apps I use at home, that never says one is up unless it knows.<br>
+**My part:** the screens, the look, the rules for what the hub may claim, and what I'd check before saying yes.<br>
+**Their part:** Claude Code wrote the code. An OpenAI Codex reviewer checked each version against the written spec.<br>
+**Now:** a working build. This public copy has every address left empty.
 
 ## The problem
 
-I run several self-hosted apps at home (a gym tracker, a media server, a budgeting app, a task board for my AI assistants). On my phone they were a pile of bookmarks, some only reachable at home and some only over a private VPN. I wanted one screen that:
+I run several apps at home: a gym tracker, a media server, a budgeting app, a task board for my AI assistants. On my phone they were a pile of bookmarks. Some only worked at home, and some only over a private VPN.
 
-- opens every app in one tap,
-- tells me the one thing I should do today,
-- and is honest about whether each app is actually up.
+I wanted one screen that opens every app, tells me the one thing to do today, and is honest about what's up.
 
-## What I built
+## What I decided
 
-A phone home screen styled like a late-night TV broadcast, with a home screen, a channel guide, a page per app, a project board and settings (accent colour, motion and CRT effects on or off).
+**Never guess.** A green light you can't trust teaches you to ignore it. So the hub shows a state only when a file names the check that ran and the time it ran. If the file or the check is missing, incomplete or more than a day old, the answer is NO READING.
 
-## The rule that shaped it: never guess
+**It asks for nothing.** The hub makes no network calls of its own. There's nothing to wait for, and nothing gets sent anywhere.
 
-Most dashboards show a green light by default. That's worse than nothing, because a green light you can't trust teaches you to ignore it.
+**Say where a link works.** Some carry a label, like "home network only", because a link that fails quietly when I'm out is worse than no link.
 
-So the hub fetches nothing and probes nothing. A tile shows a state only when a status file (`feed.js`) gives one *with the name of the check that produced it and the time it ran*. If that file is missing, more than 24 hours old, or incomplete, every tile reads UNKNOWN. The test page (`test-states.html`) shows every state with clearly labelled made-up data so the look can be checked without a live feed.
+**One thing to do today.** Not a list. If there isn't one, it says so and stands by.
+
+**Make it look like something.** A late-night TV broadcast: channels, a guide, a station that goes off air at 22:00.
 
 ## How it was built
 
-1. **v1:** the static hub, with every state UNKNOWN by design.
-2. **v2:** real app links, each labelled with where it works ("home network only", "PC only"), because a link that silently fails away from home is a support ticket waiting to happen.
-3. **v3:** the broadcast look, local fonts, all 11 screens, and the project board.
+Each version was a job on my [Common Room](https://github.com/SwagLordPrime/common-room-showcase) board. One agent built it, and a different one checked it before I accepted it.
 
-Each version was a task on my [Common Room](https://github.com/SwagLordPrime/common-room-showcase) board: built by one agent, then checked by a different one against the written spec before I accepted it.
+1. **The bare hub,** with every state unknown by design.
+2. **Real links,** some labelled by place.
+3. **The full look,** with its fonts stored next to it.
 
-## What I learned
+## What went wrong
 
-- Saying "I don't know" clearly is a feature. It's the same instinct as good support work: don't tell a customer it's fixed until you've checked.
-- Labels like "home network only" prevent more confusion than any amount of polish.
-- Keeping it to plain files made it easy to run anywhere and easy to review.
+**The README still described visual effects that had been taken out.** It was rewritten with every screen open.
+
+**The home screen broke the one rule.** It drew an app nobody had checked the same as one that was up, and a month-old check still showed as OK. Now every screen shows the same mark, and [tests](tests/readings.test.mjs) hold it to the rule.
+
+## What it can't do
+
+- **It doesn't check anything itself.** Something else has to write the status file. Until it does, every channel is gray.
+- **It isn't an app.** It's a web page. It opens in any browser.
 
 ## Try it
 
-Open `index.html` in a browser. Open `test-states.html` to see the alert, standby and healthy moods with example data.
+[Open two files](README.md#try-it-in-a-minute): the hub as it ships, and a test page with every state in example data.

@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- MyLife hub v1 TEST PAGE. EXAMPLE DATA ONLY: every directive, time and state here is made up, to show the
-     STALE, OFFLINE, HEALTHY and UNKNOWN tiles and the ALERT and STANDBY mastheads through the hub's own drawing code.
+     OK, STALE, OFFLINE and NO READING tiles and the ALERT and STANDBY mastheads through the hub's own drawing code.
      ?state=calm|alert|standby picks the mood; &screen=guide or &screen=signal&ch=04 draws those screens instead of home.
      Nothing in the hub links here. It loads no feed.js: its example feed lives only in this file, and its taps go nowhere. -->
 <html lang="en">
@@ -20,7 +20,7 @@
   <span>TEST PAGE · EXAMPLE DATA · NOT LIVE</span>
   <span style="display:flex;gap:4px;flex-wrap:wrap"><a href="?state=calm" class="testlink">CALM</a><a href="?state=alert" class="testlink">ALERT</a><a href="?state=standby" class="testlink">STANDBY</a><a href="?state=calm&amp;screen=guide" class="testlink">GUIDE</a><a href="?state=calm&amp;screen=signal&amp;ch=04" class="testlink">SIGNAL</a></span>
 </div>
-<div class="testbanner mono" id="motionline" role="status" style="background:var(--surface);color:var(--text-2)"></div>
+<div class="testbanner mono" id="modeline" role="status" style="background:var(--surface);color:var(--text-2)"></div>
 <div class="screen" id="screen"></div>
 <script src="links.js"></script>
 <script src="mylife.js"></script>
@@ -36,8 +36,9 @@
       '01': { state: 'HEALTHY', check: 'EXAMPLE MONITOR', checked_at: ago(50) },
       '02': { state: 'HEALTHY', check: 'EXAMPLE MONITOR', checked_at: ago(60) },
       '03': { state: 'OFFLINE', check: 'EXAMPLE MONITOR', checked_at: ago(10) },
-      '04': { state: 'STALE', check: 'EXAMPLE REPORT-AGE CHECK', checked_at: ago(60), last_seen: ago(60 + 2 * 1440 + 18) }
-      // 05 and 06 are left out on purpose: they show UNKNOWN.
+      '04': { state: 'STALE', check: 'EXAMPLE REPORT-AGE CHECK', checked_at: ago(60), last_seen: ago(60 + 2 * 1440 + 18) },
+      '05': { state: 'HEALTHY', check: 'EXAMPLE MONITOR', checked_at: ago(3 * 1440 + 5) }
+      // 05 was fine three days ago. That no longer counts, so it shows NO READING. 06 and 07 were never checked.
     }
   };
   var f = MyLife.readFeed(example, now), root = document.getElementById('screen');
@@ -45,16 +46,10 @@
   var opts = { night: false };   // the test page ignores the device clock, so CALM and ALERT show at any hour
   if (screen === 'guide') MyLife.guide(root, now, f, opts);
   else if (screen === 'signal') MyLife.signal(root, now, f, (/[?&]ch=(\d\d)/.exec(location.search) || [])[1] || '04', opts);
-  else MyLife.home(root, now, f, { forceStandby: state === 'standby', night: false, href: function () { return '#example'; }, exampleRight: 'EXAMPLE DATA' });
+  else MyLife.home(root, now, f, { forceStandby: state === 'standby', night: false, href: function () { return '#example'; } });
   // Taps on the example screen go nowhere (the banner's own links still switch views).
   root.addEventListener('click', function (e) { if (e.target.closest('a')) e.preventDefault(); }, true);
-  var cur = document.querySelector('#screen .cursor'), cls = document.documentElement.classList;
-  var why = state === 'standby' ? 'STANDBY' : (MyLife.reducedMotion() ? 'REDUCED MOTION' : '');
-  // v3 look: home tiles carry no stale cursor any more, so the home screen reports motion and effects instead.
-  document.getElementById('motionline').textContent = (screen === 'home'
-    ? 'MOTION ' + (cls.contains('rm') ? 'REDUCED' : 'FULL') + ' · EFFECTS ' + (cls.contains('fx-off') ? 'OFF' : 'ON')
-    : 'STALE CURSOR: ' + (cur && cur.getAttribute('data-animated') === '1' ? 'BLINKS 4 TIMES, THEN STILL' : 'STILL (' + why + ')')) +
-    ' · MODE ' + (document.getElementById('screen').getAttribute('data-mode') || '').toUpperCase();
+  document.getElementById('modeline').textContent = 'MODE ' + root.getAttribute('data-mode').toUpperCase() + (screen === 'home' ? '' : ' · SCREEN ' + screen.toUpperCase());
 })();
 </script>
 </body>

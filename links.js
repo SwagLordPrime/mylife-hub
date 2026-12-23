@@ -1,7 +1,7 @@
 /* MyLife app and chat addresses.
    Put your own full http:// or https:// address on each channel you want the hub to open. Anything else (null, a
-   blank, a typo) is ignored and the hub draws that channel as a marked LINK PENDING placeholder. These are links only,
-   never probes: tile states do not change. This public copy ships every address empty on purpose. */
+   blank, a typo) is ignored and that channel says NO LINK. These are links only, never probes: they don't change what
+   an app reads. This public copy ships every address empty on purpose. */
 window.MYLIFE_LINKS = {
   "01": null,   // Gym app
   "02": null,   // Finance app

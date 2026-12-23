@@ -8,13 +8,13 @@
   var STATES = ['HEALTHY', 'STALE', 'OFFLINE', 'UNKNOWN'];
   /* v3 pages: word is the vertical label's word; sub is the line under the OPEN button. */
   var CH = {
-    '01': { name: 'GYM', kanji: '鍛錬', full: 'Gym Front', where: 'vault', word: 'TRAINING' },
-    '02': { name: 'FINANCE', kanji: '財務', full: 'Finance', where: 'vault', word: 'LEDGER' },
-    '03': { name: 'JELLYFIN', kanji: '映像', full: 'Jellyfin', where: 'vault', tag: 'OWN APP', outside: true, word: 'SCREEN', sub: 'HOME NETWORK ONLY' },
-    '04': { name: 'MEMORY', kanji: '情報', full: 'Memory', where: 'room', word: 'ARCHIVE' },
-    '05': { name: 'BUILDS', kanji: '建造', full: 'Builds', where: 'room', word: 'WORKSHOP' },
-    '06': { name: 'ROOM', kanji: '司令室', full: 'Common Room board', where: 'room', word: 'COMMAND', sub: 'PC ONLY' },
-    '07': { name: 'MEAL', kanji: '食事', full: 'Meal planner', where: 'vault', tag: 'IN GYM FRONT', word: 'RATIONS', sub: 'OPENS IN GYM' }
+    '01': { name: 'GYM', kanji: '鍛錬', full: 'Gym app', word: 'TRAINING' },
+    '02': { name: 'FINANCE', kanji: '財務', full: 'Finance', word: 'LEDGER' },
+    '03': { name: 'JELLYFIN', kanji: '映像', full: 'Jellyfin', word: 'SCREEN', sub: 'HOME NETWORK ONLY' },
+    '04': { name: 'MEMORY', kanji: '情報', full: 'Memory', word: 'ARCHIVE' },
+    '05': { name: 'BUILDS', kanji: '建造', full: 'Builds', word: 'WORKSHOP' },
+    '06': { name: 'ROOM', kanji: '司令室', full: 'Common Room board', word: 'COMMAND', sub: 'PC ONLY' },
+    '07': { name: 'MEAL', kanji: '食事', full: 'Meal planner', word: 'RATIONS', sub: 'OPENS IN GYM' }
   };
   /* v3 pages: the shared header's words for the screens that are not channels (kanji / title / meta / vertical word). */
   var SCREENS = {
@@ -27,21 +27,22 @@
      Every kanji here is already in the hub's 55-character font subset, so no font change. */
   var PROJECTS = [
     ['MYLIFE', '画面', "Your phone home screen that opens every app and shows today's one step in this broadcast look."],
-    ['GYM AND MEALS', '鍛錬', 'Workout logging through wger and Gym Front, with the food import and a meal planner next.'],
-    ['FINANCE', '財務', 'A private household money app, with stage two installed and its first fixes accepted.'],
-    ['JELLYFIN AND MUSIC', '映像', 'Your home library of movies, shows and music on the Vault, with the music tags being cleaned up.'],
+    ['GYM AND MEALS', '鍛錬', 'Workout logging through wger, with the food import and a meal planner next.'],
+    ['FINANCE', '財務', 'A private budgeting app, with stage two installed and its first fixes accepted.'],
+    ['JELLYFIN AND MUSIC', '映像', 'Your home library of movies, shows and music on my home server, with the music tags being cleaned up.'],
     ['COMMON ROOM', '司令室', "The shared room where the Claude and GPT crew pick up tasks, check each other's work and report back."],
     ['MEMORY', '情報', 'One place where the crew keeps what it learns, so nobody has to ask you the same thing twice.'],
-    ['VAULT', '本部', 'The home server that runs it all, with backup alerts, an uptime monitor and document trackers lined up.'],
+    ['HOME SERVER', '本部', 'The home server behind the memory index and the home apps, with the backups, the monitoring and the file sync.'],
     ['LOCAL AI', '機', 'Eight models on your own PC that take on bulk sorting and tagging jobs, only when you say OK.'],
-    ['BUILDS', '建造', 'The shelf for side builds and one-off tools, like a small business website.']
+    ['BUILDS', '建造', 'The shelf for side builds and one-off tools.']
   ];
   var MODE_KANJI = { calm: '定時放送', alert: '緊急放送', standby: '放送休止' };
   var HOME_TILES = ['01', '02', '03', '04', '05', '06'];
   var GUIDE_ROWS = ['01', '02', '03', '04', '05', '06', '07'];
   var BAR = [['00', 'HUB'], ['01', 'GYM'], ['07', 'MEAL'], ['02', 'FIN'], ['06', 'ROOM']];
   var NIGHT_START = 22, NIGHT_END = 6;     // device clock; REPORT.md open point "night window"
-  var FEED_MAX_AGE_MS = 24 * 3600 * 1000;  // an older feed is not trusted
+  var DAY_MS = 86400000;                   // an older file, or an older check, is not trusted
+  var SLACK_MS = 300000;                   // two clocks may disagree by five minutes, not more
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -80,48 +81,43 @@
   function stripDate(d) { return d.getFullYear() + '.' + two(d.getMonth() + 1) + '.' + two(d.getDate()) + ' ' + DAYS[d.getDay()]; }
   function hhmm(d) { return two(d.getHours()) + ':' + two(d.getMinutes()); }
   function isNight(d) { var h = d.getHours(); return h >= NIGHT_START || h < NIGHT_END; }
-  function standbyNow(now, f, opts) {   // the hub's STANDBY condition: night, or today's directive done
-    var night = opts && typeof opts.night === 'boolean' ? opts.night : isNight(now), d = directive(f);
-    return night || !!(d && d.done);
-  }
   function parseTime(s) {
     if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)) return null;
     var d = new Date(s);
     return isNaN(d.getTime()) ? null : d;
   }
   function age(from, to) {   // whole units, never rounded up
-    var ms = to - from;
-    if (!(ms >= 0)) return null;
-    var days = Math.floor(ms / 86400000);
-    if (days >= 1) return days + 'D';
-    var hours = Math.floor(ms / 3600000);
-    return hours >= 1 ? hours + 'H' : '<1H';
-  }
-  function ageWords(from, to) {   // the same age, for a sentence
-    var ms = to - from, days = Math.floor(ms / 86400000), hours = Math.floor(ms / 3600000);
-    if (!(ms >= 0)) return 'an unknown time';
-    if (days >= 1) return days + (days === 1 ? ' day' : ' days');
-    return hours >= 1 ? hours + (hours === 1 ? ' hour' : ' hours') : 'under an hour';
+    var ms = Math.max(0, to - from), days = Math.floor(ms / DAY_MS), hours = Math.floor(ms / 3600000);
+    return days ? days + 'D' : hours ? hours + 'H' : '<1H';
   }
 
-  /* ---- the feed: only what a real check wrote; anything unverifiable reads UNKNOWN ---- */
+  /* ---- the feed: only what a real check wrote. Everything else is NO READING. ---- */
   function readFeed(feed, now) {
     if (feed === null || feed === undefined) return { ok: false, connected: false };
-    if (typeof feed !== 'object' || feed.version !== 1) return { ok: false, connected: true, why: 'The status feed is not in a shape MyLife can read.' };
+    var bad = { ok: false, connected: true };
+    if (typeof feed !== 'object' || feed.version !== 1) return bad;         // not a shape MyLife can read
     var readAt = parseTime(feed.read_at);
-    if (!readAt) return { ok: false, connected: true, why: 'The status feed has no read time.' };
-    if (now - readAt > FEED_MAX_AGE_MS || readAt - now > 300000) return { ok: false, connected: true, why: 'The status feed is out of date.' };
-    return { ok: true, connected: true, feed: feed, readAt: readAt, source: typeof feed.source === 'string' ? feed.source : '' };
+    if (!readAt) return bad;                                                // no time on the file
+    if (now - readAt > DAY_MS) return bad;                                  // an old file
+    if (readAt - now > SLACK_MS) return bad;                                // a file from the future
+    return { ok: true, connected: true, feed: feed, now: now, source: typeof feed.source === 'string' ? feed.source : '' };
   }
+  /* One app's reading, the same on every screen. A color needs a named check that ran within the last day.
+     last is the LAST CHECK column: a time, an age, or what is wrong with the check. */
   function channel(f, n) {
-    var none = { state: 'UNKNOWN', check: '', checkedAt: null, lastSeen: null };
-    if (!f.ok || !f.feed.channels || typeof f.feed.channels !== 'object') return none;
-    var c = f.feed.channels[n];
-    if (!c || typeof c !== 'object' || STATES.indexOf(c.state) < 0) return none;
-    var checkedAt = parseTime(c.checked_at), lastSeen = parseTime(c.last_seen);
-    if (c.state === 'UNKNOWN' || typeof c.check !== 'string' || !c.check || !checkedAt) return none;
-    if (c.state === 'STALE' && !lastSeen) return none;
-    return { state: c.state, check: c.check, checkedAt: checkedAt, lastSeen: lastSeen };
+    function none(last) { return { state: 'UNKNOWN', check: '', lastSeen: null, last: last }; }
+    if (!f.ok) return none(f.connected ? 'UNREAD' : 'NEVER');
+    var c = (f.feed.channels || {})[n], now = f.now;
+    if (!c || typeof c !== 'object') return none('NEVER');
+    var at = parseTime(c.checked_at), seen = parseTime(c.last_seen);
+    if (!at) return none('NO TIME');
+    if (at - now > SLACK_MS) return none('BAD TIME');                       // dated in the future
+    if (now - at > DAY_MS) return none(age(at, now) + ' AGO');              // too old to count
+    if (typeof c.check !== 'string' || !c.check.trim()) return none('NO NAME');
+    if (STATES.indexOf(c.state) < 0) return none('UNREAD');
+    if (c.state === 'STALE' && !(seen && seen <= at)) return none('UNREAD'); // stale since when?
+    return { state: c.state, check: c.check, lastSeen: seen, checkedAt: at,
+             last: stripDate(at) === stripDate(now) ? hhmm(at) : age(at, now) + ' AGO' };
   }
   function directive(f) {
     if (!f.ok || !f.feed.directive || typeof f.feed.directive !== 'object') return null;
@@ -132,15 +128,12 @@
              done: d.done === true };
   }
 
-  /* ---- links: a null address is a marked LINK PENDING placeholder, never a guess ---- */
+  /* ---- links: a null address says NO LINK, never a guess ---- */
   function link(key) {
     var l = (window.MYLIFE_LINKS || {})[key];
     return (typeof l === 'string' && /^https?:\/\/[^\s"'<>]+$/.test(l)) ? l : null;
   }
-  function chHref(n, st) {     // STALE / OFFLINE, or no address yet: the hub's own detail screen
-    var l = link(n);
-    return (!l || st === 'STALE' || st === 'OFFLINE') ? 'signal.html?ch=' + n : l;
-  }
+  function chHref(n) { return link(n) || 'signal.html?ch=' + n; }   // no address yet: the hub's own detail screen
   function outAttrs(href) { return /^https?:/.test(href) ? ' target="_blank" rel="noopener noreferrer"' : ''; }
   /* v2: where an address works. A link whose href is Jellyfin's address works on the home network only; one whose
      href is the room board's (loopback) works on the PC only (A7_LINKS notes). Shown as text and said in the label. */
@@ -151,17 +144,6 @@
     return null;
   }
   function reachTag(r, cls) { return r ? '<span class="reach mono' + (cls ? ' ' + cls : '') + '">' + r.text + '</span>' : ''; }
-  function pendingButton(text, kind) {
-    return '<div class="btn pending" role="link" aria-disabled="true" aria-label="' + esc(text) + ', link pending">' +
-      '<span>' + esc(text) + '</span><small>LINK PENDING · NO ADDRESS GIVEN YET</small></div>';
-  }
-  function linkButton(key, text, kind) {
-    var l = link(key);
-    var r = l ? reach(l) : null;
-    if (l && r) return '<a class="btn ' + kind + ' has-reach" href="' + esc(l) + '"' + outAttrs(l) + ' aria-label="' + esc(text + '. ' + r.words) + '">' +
-      '<span>' + esc(text) + ' ↗</span>' + reachTag(r) + '</a>';
-    return l ? '<a class="btn ' + kind + '" href="' + esc(l) + '"' + outAttrs(l) + '>' + esc(text) + ' ↗</a>' : pendingButton(text, kind);
-  }
 
   /* ---- drawing ---- */
   function scanlines(w, h, n, h0, h1) {
@@ -242,30 +224,30 @@
   function feedNote(f, opts) { return opts.note || (f.ok ? 'STATUS FROM ' + (f.source || 'THE ROOM') : ''); }
   function nightOf(now, opts) { return opts && typeof opts.night === 'boolean' ? opts.night : isNight(now); }
   function moodOf(now, f, opts) { return homeModel(now, f, false, nightOf(now, opts)); }
-  /* Status square and words: OK, STALE, OFFLINE, or NO READING (grey) until a check reports. */
+  /* A reading's square, word and spoken line, shared by the home tiles, the guide and each channel's screen. */
   var SQ = { HEALTHY: ['s-ok', 'OK'], STALE: ['s-stale', 'STALE'], OFFLINE: ['s-off', 'OFFLINE'], UNKNOWN: ['s-none', 'NO READING'] };
   function sq(state) { return '<i class="sq ' + SQ[state][0] + '" aria-hidden="true"></i>'; }
+  function said(c) {
+    var last = c.last.toLowerCase();
+    if (c.state === 'UNKNOWN') return 'no reading, ' + (last === 'never' ? 'never checked' : 'last check ' + last);
+    return SQ[c.state][1].toLowerCase() + ', checked ' + last + ' by ' + c.check +
+      (c.state === 'STALE' ? ', last seen ' + age(c.lastSeen, c.checkedAt).toLowerCase() + ' before that' : '');
+  }
+  function saidLink(flag, n) { return flag === 'NO LINK' ? ' No address given yet.' : flag ? ' ' + reach(link(n)).words : ''; }
   function draw(root, mode, cls, html) {
     root.className = 'screen v3' + (cls ? ' ' + cls : '');
     root.setAttribute('data-mode', mode);
     root.innerHTML = html;
   }
 
-  /* A tile shows only its number, name, small kanji and an optional boxed flag (HOME, PC, NO LINK). The state stays
-     in the tile's colour and its spoken label. v3 pages: a tile opens its channel screen. */
+  /* A tile: number, name, small kanji, an optional boxed flag (HOME, PC, NO LINK), and the same square and word the
+     guide uses. It opens its channel's screen. */
   function tile(n, c, opts) {
-    var ch = CH[n], href = opts.href ? opts.href(n, c.state) : 'signal.html?ch=' + n;
-    var cls = 'tile', label, flag = flagFor(n);
-    if (c.state === 'HEALTHY') label = n + ' ' + ch.full + ', healthy, last check ' + hhmm(c.checkedAt) + '.';
-    else if (c.state === 'STALE') { cls += ' stale'; label = n + ' ' + ch.full + ', stale, last seen ' + age(c.lastSeen, c.checkedAt) + ' before the check. Signal lost.'; }
-    else if (c.state === 'OFFLINE') { cls += ' offline'; label = n + ' ' + ch.full + ', offline.'; }
-    else { cls += ' unknown'; label = n + ' ' + ch.full + ', no reading yet.'; }
-    label += ' Opens its channel screen.';
-    if (flag === 'NO LINK') { cls += ' nolink'; label += ' No address given yet.'; }
-    else if (flag) label += ' ' + reach(link(n)).words;
-    return '<a class="' + cls + '" href="' + esc(href) + '" aria-label="' + esc(label) + '">' +
+    var ch = CH[n], flag = flagFor(n), href = opts.href ? opts.href(n) : 'signal.html?ch=' + n;
+    return '<a class="tile' + (flag === 'NO LINK' ? ' nolink' : '') + '" href="' + esc(href) + '" aria-label="' + esc(n + ' ' + ch.full + ', ' + said(c) + '. Opens its channel screen.' + saidLink(flag, n)) + '">' +
       '<span class="top mono"><span class="num">' + n + '</span>' + (flag ? '<span class="flag">' + flag + '</span>' : '') + '</span>' +
-      '<span class="bottom"><span class="tname">' + ch.name + '</span><span class="tk" lang="ja">' + ch.kanji + '</span></span></a>';
+      '<span class="bottom"><span class="tname">' + ch.name + '</span><span class="tk" lang="ja">' + ch.kanji + '</span></span>' +
+      '<span class="state mono">' + sq(c.state) + '<b>' + SQ[c.state][1] + '</b>' + (c.last === 'NEVER' ? '' : '<span class="when">' + esc(c.last) + '</span>') + '</span></a>';
   }
 
   /* ---- Hub01 home (CALM / ALERT) and Hub04 standby, one screen in three moods ---- */
@@ -283,7 +265,7 @@
   function directiveSlot(m, opts) {
     var d = m.d;
     if (m.mode !== 'standby' && d) {
-      var href = opts.href ? opts.href(d.route, 'UNKNOWN') : chHref(d.route, 'UNKNOWN'), r = reach(href);
+      var href = opts.href ? opts.href(d.route) : chHref(d.route), r = reach(href);
       return '<a class="directive" href="' + esc(href) + '"' + outAttrs(href) + ' aria-label="Standing directive ' + esc(d.label) + ': ' + esc(d.line1 + ' ' + d.hero) + '. Routes to channel ' + d.route + ', ' + CH[d.route].full + '.' + (r ? ' ' + r.words : '') + '">' +
         '<span class="label mono"><span>▲ STANDING DIRECTIVE</span><span>' + esc(d.label) + '</span></span>' +
         (d.line1 ? '<span class="l1">' + esc(d.line1) + '</span>' : '') + '<span class="hero">' + esc(d.hero) + '<i class="blk" aria-hidden="true"></i></span>' +
@@ -311,7 +293,7 @@
     draw(root, m.mode, 'v3home', mast(now, m.mode, mastFor(m)) + ticker(m.mode, f) +
       '<main>' + directiveSlot(m, opts) + '<div class="gap"></div>' + briefRow +
       '<a class="sect mono" href="' + (opts.href ? '#example' : 'guide.html') + '" aria-label="Channels: ' + reporting + ' of ' + GUIDE_ROWS.length + ' reporting. Opens the Channel Guide."><span><span lang="ja">状況</span> · CHANNELS</span>' +
-      '<span class="count"><i class="sq" aria-hidden="true"></i>' + reporting + ' OF ' + GUIDE_ROWS.length + ' REPORTING</span></a>' +
+      '<span>' + reporting + ' OF ' + GUIDE_ROWS.length + ' REPORTING</span></a>' +
       '<div class="tiles">' + tiles + '</div><div class="gap"></div>' +
       sysRow(opts.href ? '#example' : 'guide.html', '番組表', 'CHANNEL GUIDE', 'ALL ' + GUIDE_ROWS.length, 'Channel guide: all ' + GUIDE_ROWS.length + ' channels.') +
       '<div class="gap" style="height:6px"></div>' +
@@ -323,7 +305,7 @@
   /* ---- v3 effects layer, shared by every screen. Purely visual: it fetches nothing and adds no data. ---- */
   var CRT_GRAIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
   var SLICE_COLORS = ['rgba(244,236,230,.85)', '#F2503F', '#080404'];
-  var clockTimer = null;
+  var clockTimer = null, recheck = null;
   function overlay(cls, html) {
     var el = document.querySelector('body > .' + cls);
     if (!el) { el = document.createElement('div'); el.className = cls; el.setAttribute('aria-hidden', 'true'); el.innerHTML = html; document.body.appendChild(el); }
@@ -339,8 +321,10 @@
     var shown = clockText(now);
     if (clockTimer) clearInterval(clockTimer);
     clockTimer = setInterval(function () {
-      var t = clockText(new Date()), clock = root.querySelector('.mast .clock');
-      if (t !== shown && clock) { shown = t; clock.textContent = t; }
+      var d = new Date(), t = clockText(d), clock = root.querySelector('.mast .clock');
+      if (t === shown || !clock) return;
+      shown = t; clock.textContent = t;
+      if (recheck) recheck(d);
     }, 1000);
     // Ticker speed: one segment scrolls past at 40 px a second, whatever its length.
     function pace() {
@@ -398,9 +382,9 @@
 
   /* ---- Hub03 channel screen (?ch=01 to 07): one template for all seven; it fixes nothing ---- */
   function dashRow(text, sub, cls) {   // anything without an address: drawn, never a link
-    return '<div class="dash' + (cls ? ' ' + cls : '') + '" role="link" aria-disabled="true" aria-label="' + esc(text + (sub ? ', ' + sub.toLowerCase() : '') + ', no link yet') + '">' +
+    return '<div class="dash' + (cls ? ' ' + cls : '') + '" role="link" aria-disabled="true" aria-label="' + esc(text + (sub ? ', ' + sub.toLowerCase() : '') + ', no link') + '">' +
       '<span class="dl"><span class="dn">' + esc(text) + '</span>' + (sub ? '<span class="ds mono">' + esc(sub) + '</span>' : '') + '</span>' +
-      '<span class="dr mono">NO LINK YET</span></div>';
+      '<span class="dr mono">NO LINK</span></div>';
   }
   function openAction(n) {      // the same address the Open button always used; none: a dashed row
     var ch = CH[n], l = link(n), text = 'OPEN ' + ch.name;
@@ -432,8 +416,8 @@
     draw(root, m.mode, 'v3signal', mast(now, m.mode, { kanji: ch.kanji, h1: 'CH.' + n + ' · ' + ch.name, meta: 'CH.' + n + ' ' + ch.name, word: ch.word }) + ticker(m.mode, f) +
       '<main>' + backRow(flagBox(flagFor(n))) + feedAlert(f) +
       '<div class="sect plain mono first"><span><span lang="ja">状況</span> · STATUS</span><span class="count">' + sq(c.state) + SQ[c.state][1] + '</span></div>' +
-      '<div class="cells" aria-label="' + esc(ch.full + ': state ' + (c.state === 'UNKNOWN' ? 'no reading' : SQ[c.state][1]) + ', last check ' + (c.checkedAt ? hhmm(c.checkedAt) : 'never') + ', link ' + (link(n) ? 'set' : 'none') + '.') + '">' +
-      cell('STATE', c.state === 'UNKNOWN' ? '—' : SQ[c.state][1]) + cell('LAST CHECK', c.checkedAt ? hhmm(c.checkedAt) : 'NEVER') + cell('LINK', link(n) ? 'SET' : 'NONE') + '</div>' +
+      '<div class="cells" aria-label="' + esc(ch.full + ': ' + said(c) + '. Link ' + (link(n) ? 'set' : 'none') + '.') + '">' +
+      cell('STATE', c.state === 'UNKNOWN' ? '—' : SQ[c.state][1]) + cell('LAST CHECK', c.last) + cell('LINK', link(n) ? 'SET' : 'NONE') + '</div>' +
       '<div class="gap" style="height:14px"></div>' + gymDir + openAction(n) + tellAction(n) +
       footer(false, feedNote(f, opts)) + '</main>' + bar(BAR.some(function (b) { return b[0] === n; }) ? n : ''));
     v3effects(root, now);
@@ -446,16 +430,15 @@
     var rows = GUIDE_ROWS.map(function (n) {
       var c = channel(f, n), ch = CH[n], flag = flagFor(n);
       var href = opts.href ? opts.href(n) : 'signal.html?ch=' + n;
-      var aria = n + ' ' + ch.full + ', ' + (c.state === 'UNKNOWN' ? 'no reading, never checked' : SQ[c.state][1].toLowerCase() + ', checked ' + hhmm(c.checkedAt) + ' by ' + c.check) + '.' +
-        (flag === 'NO LINK' ? ' No address given yet.' : (flag ? ' ' + reach(link(n)).words : '')) + ' Opens its channel screen.';
+      var aria = n + ' ' + ch.full + ', ' + said(c) + '.' + saidLink(flag, n) + ' Opens its channel screen.';
       return '<a class="chrow' + (flag === 'NO LINK' ? ' nolink' : '') + '" href="' + esc(href) + '" aria-label="' + esc(aria) + '">' +
         '<span class="num mono">' + n + '</span><span class="gname">' + ch.name + '</span><span class="gk" lang="ja">' + ch.kanji + '</span>' + flagBox(flag) +
-        '<span class="spacer"></span>' + sq(c.state) + '<span class="when mono">' + (c.checkedAt ? hhmm(c.checkedAt) : 'NEVER') + '</span><span class="chev">›</span></a>';
+        '<span class="spacer"></span>' + sq(c.state) + '<span class="when mono">' + esc(c.last) + '</span><span class="chev">›</span></a>';
     }).join('');
     var key = [['HEALTHY', 'OK'], ['STALE', 'STALE'], ['OFFLINE', 'OFFLINE'], ['UNKNOWN', 'NO READING']]
       .map(function (k) { return '<span>' + sq(k[0]) + k[1] + '</span>'; }).join('');
     draw(root, m.mode, 'v3guide', mast(now, m.mode, SCREENS.guide) + ticker(m.mode, f) + '<main>' +
-      backRow('<span class="count mono"><i class="sq" aria-hidden="true"></i>' + reporting + ' OF ' + GUIDE_ROWS.length + ' REPORTING</span>') + feedAlert(f) +
+      backRow('<span class="mono">' + reporting + ' OF ' + GUIDE_ROWS.length + ' REPORTING</span>') + feedAlert(f) +
       '<div class="sect plain mono first"><span><span lang="ja">番組表</span> · ALL CHANNELS</span><span>LAST CHECK</span></div>' +
       '<div class="stack">' + rows + '</div>' +
       '<div class="key mono" aria-label="Key: OK, stale, offline, no reading.">' + key + '</div>' +
@@ -521,16 +504,25 @@
     home: home, brief: brief, signal: signal, guide: guide, settings: settings, projects: projects,
     readFeed: readFeed, reducedMotion: reducedMotion, isNight: isNight,
     start: function (page) {
-      var root = document.getElementById('screen'), now = new Date(), f = readFeed(window.MYLIFE_FEED, now);
+      var root = document.getElementById('screen'), drawn = '';
       var q = (window.location.search || '').replace(/^\?/, '').split('&').reduce(function (o, kv) { var p = kv.split('='); if (p[0]) o[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ''); return o; }, {});
       try { if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch (e) { /* not supported */ }
       window.addEventListener('pageshow', toTop);
-      if (page === 'home') home(root, now, f, { forceStandby: q.view === 'standby' });
-      else if (page === 'brief') brief(root, now, f);
-      else if (page === 'signal') signal(root, now, f, /^\d{2}$/.test(q.ch || '') ? q.ch : '');
-      else if (page === 'guide') guide(root, now, f);
-      else if (page === 'settings') settings(root, now, f);
-      else if (page === 'projects') projects(root, now, f);
+      /* Draws the screen, then looks again every minute: a page left open redraws when a reading gets too old to
+         count, or when the station goes off air. */
+      recheck = function (now) {
+        var f = readFeed(window.MYLIFE_FEED, now), m = homeModel(now, f);
+        var key = [m.mode, m.night].concat(GUIDE_ROWS.map(function (n) { var c = channel(f, n); return c.state + c.last; })).join();
+        if (key === drawn) return;
+        drawn = key;
+        if (page === 'home') home(root, now, f, { forceStandby: q.view === 'standby' });
+        else if (page === 'brief') brief(root, now, f);
+        else if (page === 'signal') signal(root, now, f, /^\d{2}$/.test(q.ch || '') ? q.ch : '');
+        else if (page === 'guide') guide(root, now, f);
+        else if (page === 'settings') settings(root, now, f);
+        else if (page === 'projects') projects(root, now, f);
+      };
+      recheck(new Date());
       toTop();
     }
   };

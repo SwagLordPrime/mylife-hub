@@ -1,47 +1,88 @@
-# MyLife Hub
+<h1><img src="screenshots/banner.png" width="100%" alt="MyLife Hub. It says when it doesn’t know. A blue bedside television shows six app tiles, one of them a question mark. A big black cat sleeps next to it."></h1>
 
-A phone home screen for a self-hosted home lab, styled like a late-night TV broadcast. One page shows today's one next step, a tile for every app in the house, and a channel guide that says which apps are reachable. It is plain HTML, CSS and JavaScript, so it opens straight from a file with no server, no build step and no framework.
+**A phone home screen for the apps I use at home, styled like a late-night TV broadcast.** Every app is a channel. One line says what to do today. When it can't tell whether an app is up, it says NO READING.
+
+I set the screens, the look and the rules. AI agents wrote the code. It's a working build, and this copy has my addresses taken out. Nothing fills in its status file yet, so every app says NO READING.
 
 <p>
-  <img src="screenshots/index.png" width="240" alt="Home screen">
-  <img src="screenshots/guide.png" width="240" alt="Channel guide">
-  <img src="screenshots/channel.png" width="240" alt="One channel page">
-  <img src="screenshots/projects.png" width="240" alt="Project board">
-  <img src="screenshots/alert-example.png" width="240" alt="The alert mood on the test page, with made-up example data">
+  <img src="screenshots/day.png" width="32%" alt="Home by day: a red header that reads Today's Broadcast, no directive set, and six app tiles that each say No Reading.">
+  <img src="screenshots/alert.png" width="32%" alt="The alert: a red header that reads Emergency Broadcast, then Log Today's Workout in large letters. Below it, Gym and Finance are OK, Jellyfin is offline and Memory is stale.">
+  <img src="screenshots/night.png" width="32%" alt="Home at night: the header goes dark and reads Standing By, off air.">
 </p>
 
-**In one minute:** I designed this home screen and its rules, and directed AI coding agents to build it. Its main rule is that it never pretends: if it can't verify an app's status, it says UNKNOWN instead of showing a green light. It's about 40 KB of plain JavaScript with no framework, no build step and no network calls. The [case study](CASE_STUDY.md) covers why I built it and what I learned. Open `index.html` in any browser to try it.
+*By day, on alert, and off air after 22:00. The alert is made-up example data from the test page.*
 
-## What it does
+[Case study](CASE_STUDY.md) · [My other builds](https://swaglordprime.github.io)
 
-- **Home (CH.00).** It shows today's directive, or **NO SIGNAL** by day and **STANDING BY** at night (22:00 to 06:00 on the device clock). Six channel tiles sit below it, with links to the Morning Brief, the Channel Guide and the Project Board.
-- **Channel Guide.** Every channel gets a row with its state (OK, STALE, OFFLINE or NO READING) and the time of its last check.
-- **Channel pages** (`signal.html?ch=01` and so on). Each page has its status and an **OPEN** button for that app.
-- **Project Board.** One plain-English line per project.
-- **Settings.** You can pick the accent colour (red, orange or gold) and turn reduced motion on or off. These settings stay in the browser's `localStorage`.
-- **The hub is honest about what it doesn't know.** It fetches nothing, posts nothing and probes nothing. A tile shows a state only when a status file (`feed.js`) supplies one with a source and a check time. If that file is missing, older than 24 hours or can't be verified, every tile reads UNKNOWN instead of guessing.
+## Try it in a minute
 
-## How to run it
+You need Git and a browser. There's nothing to install and no server to start.
 
-Open `index.html` in a browser. That's the whole setup. To make the tiles open your own apps, put full `http://` or `https://` addresses into `links.js`. Any channel left `null` is drawn as a marked LINK PENDING placeholder.
+```bash
+git clone https://github.com/SwagLordPrime/mylife-hub
+```
 
-`test-states.html` shows the screens with clearly labelled example data, which is useful for seeing the alert and healthy moods without a live feed.
+1. Open `index.html`. Every app says NO READING, because nothing has been checked.
+2. Open `test-states.html`. Its buttons switch between calm, alert, standby and the channel guide, with example data.
+3. To make it yours, put your own addresses in [`links.js`](links.js). A channel left at `null` says NO LINK.
 
-## How it was built
+## One rule: never guess
 
-I designed MyLife and wrote the specs: the screens, the rules for what the hub may and may not claim, the look, and the acceptance checks. I didn't write the code. AI coding agents built it from those specs. Claude Code seats did the building, working as tasks on a shared task board ([Common Room](https://github.com/SwagLordPrime/common-room-showcase)). A separate reviewer seat (OpenAI Codex) checked each version against the spec before it was accepted. It went through three versions:
+<img src="screenshots/channels.png" width="420" alt="The channel guide with example data. Gym and Finance have a green square, Jellyfin red and Memory amber. Builds is gray because its last check was three days ago. Room and Meal are gray because nobody ever checked them.">
 
-1. **v1:** the static hub, every state UNKNOWN by design until a real check feeds it.
-2. **v2:** real app links, with labels saying where each one works (home network only, PC only).
-3. **v3:** the broadcast look, local fonts, all 11 screens, and the Project Board.
+*Example data. An app's square means the same on every screen: green is OK, amber is stale, red is offline, gray is NO READING. Builds was fine three days ago, and that doesn't count.*
 
-Fonts: Oswald, Share Tech Mono and a subset of Noto Serif JP, all under the SIL Open Font License 1.1. The details are in [`fonts/FONTS.md`](fonts/FONTS.md).
+- The hub asks the network for nothing. It reads two small files beside it: [`links.js`](links.js) for the addresses and [`feed.js`](feed.js) for the checks.
+- A channel gets a color only if `feed.js` names the check that ran and the time it ran.
+- A check more than a day old, or dated in the future, doesn't count.
+- If `feed.js` is empty or more than a day old, every channel goes gray.
+- `node --test` draws the hub's own screens in a stand-in browser and checks every rule here but the first. It also takes each rule out once, to see the test fail.
 
-## What's different in this public copy
+## How it was made
 
-This is the live hub with private details taken out:
-- every app address in `links.js` is empty (the real ones point at a home network and a private VPN);
-- one channel that pointed to a private project was replaced with a neutral **MEMORY** channel;
-- one project line was removed, and a client's name was made generic.
+<table>
+<tr><th align="left">I set</th><td>The screens, the look, what the hub may and may not claim, and what I'd check before saying yes</td></tr>
+<tr><th align="left">Agents wrote</th><td>All of it: about 38 KB of plain JavaScript and 34 KB of CSS, no framework, no build step</td></tr>
+<tr><th align="left">Checked by</th><td>A second agent, against the written spec, for each version</td></tr>
+</table>
 
-Nothing else in the code was changed.
+Claude Code built it as jobs on my [Common Room](https://github.com/SwagLordPrime/common-room-showcase) board, and an OpenAI Codex reviewer checked each version:
+
+1. **The bare hub,** with every channel gray until a real check says otherwise.
+2. **Real links,** two marked with where they work: "home network only" and "PC only".
+3. **The full look,** with its fonts stored next to it.
+
+## What went wrong
+
+**The home screen showed an app nobody had checked the same as one that was up.** That's the one thing it promises never to do. Now every screen shows the same mark, and the tests hold it there.
+
+## About this copy
+
+It's my own hub with the private parts taken out:
+
+- Every address in `links.js` is empty.
+- One channel for a private project became a neutral MEMORY channel.
+- One project line was removed, and a few names and lines were made generic.
+
+The calm look and the marks on the home tiles were added here later.
+
+<details>
+<summary><b>What's in each file</b></summary>
+
+| File | What it does |
+|---|---|
+| `index.html` | Home: today's line, six channels, the guide and the board |
+| `guide.html` | Every channel with its state and last check |
+| `signal.html?ch=01` | One channel's page |
+| `brief.html` | The morning brief's page |
+| `projects.html` | One plain line per project |
+| `settings.html` | Accent color and reduced motion, kept in the browser |
+| `test-states.html` | Every state, with labelled example data |
+| `links.js` | The addresses. Empty here |
+| `feed.js` | The status file. Empty here |
+| `mylife.js`, `mylife.css` | The whole hub |
+| `tests/` | What an app may say, for every kind of status file |
+
+Fonts are Oswald, Share Tech Mono and a small part of Noto Serif JP, all under the SIL Open Font License 1.1. Sources are in [`fonts/FONTS.md`](fonts/FONTS.md).
+
+</details>
