@@ -1,4 +1,4 @@
-<p align="center"><a href="https://swaglordprime.github.io/hub/"><picture><source media="(max-width: 600px)" srcset="screenshots/banner-phone.png"><img src="screenshots/banner.png" width="100%" alt="MYLIFE HUB. NEVER. Nobody has told me. Next to it a demo with five apps: Gym OK, Media OFF, Memory OK, Room OK, Meals NO READING. It opens the hub."></picture></a></p>
+<p align="center"><a href="https://swaglordprime.github.io/hub/"><picture><source media="(max-width: 600px)" srcset="screenshots/banner-phone.png"><img src="screenshots/banner.png" width="100%" alt="MYLIFE HUB. 07:42. A check lasts a day. Next to it a demo with four apps: Gym OK, 2 min ago. Media OFF, 8 h ago. Memory OK, 16 h ago. Meals NO READING, never. It opens the hub."></picture></a></p>
 
 **A home screen that admits what it doesn't know.** [Try it](https://swaglordprime.github.io/hub/), nothing to install.
 
@@ -10,13 +10,13 @@ It's a phone home screen for the apps I use at home. It has one rule: no status 
 
 35 tests draw the hub's own screens in a stand-in browser and check what it says about an app. All pass, re-run December 23, 2026.
 
-<p><img src="screenshots/screens.png" width="100%" alt="Three screens of the hub. By day: a red header that reads Today's Broadcast, no directive set, and six app tiles that each say No Reading. On alert: Emergency Broadcast, then Log Today's Workout in large letters, with Gym and Finance OK, Jellyfin offline and Memory stale. At night: the header goes dark and reads Standing By, off air."></p>
+<p><picture><source media="(max-width: 600px)" srcset="screenshots/screens-phone.png"><img src="screenshots/screens.png" width="100%" alt="Screens of the hub. By day: a red header that reads Today's Broadcast, no directive set, and six app tiles that each say No Reading. On alert: Emergency Broadcast, then Log Today's Workout in large letters, with Gym and Finance OK, Jellyfin offline and Memory stale. At night: the header goes dark and reads Standing By, off air."></picture></p>
 
-The real screens: by day, on alert, and off air after 22:00. The alert is made-up example data. Nothing fills in the hub's status file yet, so for now every app says NO READING.
+The real hub on alert, with made-up example data. By day it's calm, and after 22:00 it goes off air. Nothing fills in its status file yet, so for now every app says NO READING.
 
 ## One rule: never guess
 
-<img src="screenshots/channels.png" width="390" align="right" alt="The channel guide with example data. Gym and Finance have a green square, Jellyfin red and Memory amber. Builds is gray because its last check was three days ago. Room and Meal are gray because nobody ever checked them.">
+<img src="screenshots/channels.png" width="390" align="right" vspace="8" alt="The channel guide with example data. Gym and Finance have a green square, Jellyfin red and Memory amber. Builds is gray because its last check was three days ago. Room and Meal are gray because nobody ever checked them.">
 
 **A color needs proof.** An app gets one only if the status file names the check that ran and the time it ran.
 
