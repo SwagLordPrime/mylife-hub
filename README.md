@@ -2,7 +2,9 @@
 
 **A home screen that admits what it doesn't know.** [Try it](https://swaglordprime.github.io/hub/), nothing to install.
 
-It's a phone home screen for the apps I use at home. It has one rule: no status without the check behind it and the time it ran. I set the screens, the look and the rule. AI agents wrote the code. It works, and the current version is the last one.
+It's a phone home screen for the apps I use at home. It has one rule: no OK without the time of the check. After a day the OK goes out until somebody checks again, because a green light you can't trust teaches you to ignore it.
+
+I set the screens, the look and the rule. AI agents wrote the code. It works, and the current version is the last one.
 
 [Try it](https://swaglordprime.github.io/hub/) · [Case study](CASE_STUDY.md) · [All my builds](https://swaglordprime.github.io)
 
@@ -69,7 +71,7 @@ Fonts are Oswald, Share Tech Mono and a small part of Noto Serif JP, all under t
 
 ## What went wrong
 
-It showed an app nobody had checked the same as one that was up. Now every screen shows the same mark, and the tests hold it there.
+It showed an app nobody had checked the same as one that was up. Now an app nobody checked says NO READING on every screen, and the tests hold it there.
 
 ## About this copy
 
